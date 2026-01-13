@@ -54,44 +54,54 @@ const ChatWindow = ({ conversation }) => {
     setInput('');
   };
 
+  // Determine header name
+  let chatName = '';
+  if (conversation.isGroupChat) {
+    chatName = conversation.groupName;
+  } else {
+    const otherUser = conversation.participants.find(p => p._id !== user.id);
+    chatName = otherUser?.username || 'Private Chat';
+  }
+
   return (
     <div className="d-flex flex-column h-100">
       {/* Header */}
-      <div className="bg-light p-3 border-bottom">
-        <h5 className="mb-0">
-          {conversation.isGroupChat ? conversation.groupName : conversation.participants?.[0]?.username}
-        </h5>
+      <div className="bg-success text-white p-3 border-bottom bg-opacity-75">
+        <h5 className="mb-0">{chatName}</h5>
       </div>
 
       {/* Messages */}
-      <div className="flex-grow-1 overflow-auto p-3 bg-white">
+      <div className="flex-grow-1 overflow-auto p-3 bg-success bg-opacity-10">
         {messages.map((msg, idx) => (
           <div
-            key={idx}
-            className={`d-flex mb-2 ${msg.sender._id === user.id ? 'justify-content-end' : 'justify-content-start'}`}
+            className={`p-1 my-1 rounded ${msg.sender._id === user.id
+              ? 'bg-success text-white ms-auto bg-opacity-50'
+              : 'bg-white border text-dark'
+              }`}
+            style={{ maxWidth: '70%' }}
           >
-            <div className={`p-2 rounded ${msg.sender._id === user.id ? 'bg-primary text-white' : 'bg-light text-dark'}`} style={{ maxWidth: '70%' }}>
-              {msg.content}
-              <div className="text-muted small">{msg.sender.username}</div>
-            </div>
+            {msg.content}
+            <div className="small opacity-75">{msg.sender.username}</div>
           </div>
         ))}
         <div ref={messagesEndRef}></div>
       </div>
 
       {/* Input */}
-      <form className="d-flex border-top p-2" onSubmit={handleSend}>
+      <form className="d-flex p-2 border-top bg-light" onSubmit={handleSend}>
         <input
           type="text"
-          className="form-control me-2"
+          className="form-control me-2 border-success"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Type a message..."
         />
-        <button type="submit" className="btn btn-primary">Send</button>
+        <button className="btn btn-success">Send</button>
       </form>
+
     </div>
   );
 };
 
 export default ChatWindow;
+
